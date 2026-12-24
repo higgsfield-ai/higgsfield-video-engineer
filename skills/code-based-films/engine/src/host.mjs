@@ -49,6 +49,8 @@ export class PathTracer {
       args: ['--enable-unsafe-webgpu', '--enable-gpu', '--ignore-gpu-blocklist', '--disable-gpu-watchdog',
         '--force-high-performance-gpu', '--use-webgpu-power-preference=default-high-performance',
         '--disable-dawn-features=disallow_unsafe_apis', '--disable-background-timer-throttling', '--disable-renderer-backgrounding',
+        // without both flags, headless Chrome on Linux can fall back to SwiftShader (CPU)
+        ...(process.platform === 'linux' ? ['--enable-features=Vulkan', '--disable-vulkan-surface'] : []),
         ...(process.env.PT_CHROME_ARGS ? process.env.PT_CHROME_ARGS.split(/\s+/).filter(Boolean) : [])],  // e.g. Linux/Vulkan pods (tools/rp)
     });
     this.page = await this.browser.newPage();
@@ -59,6 +61,7 @@ export class PathTracer {
     const err = await this.page.evaluate(() => window.initError);
     if (err) throw new Error(`renderer init failed: ${err}`);
     this.adapter = await this.page.evaluate(() => window.PT.adapterInfo);
+    if (this.adapter?.arch === 'swiftshader') this.log('WARNING: Chrome found no usable GPU and is rendering on the CPU (SwiftShader), which is very slow. Check your graphics driver, or pass Chrome flags with PT_CHROME_ARGS.');
   }
 
   _serve(req, res) {

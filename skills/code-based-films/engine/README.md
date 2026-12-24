@@ -14,7 +14,7 @@ Plumbing only: Chrome hosts WebGPU and `puppeteer-core` drives it. three.js is u
 cd engine && npm ci              # installs the pinned puppeteer-core and three (package.json + package-lock.json); ../setup.sh does this for you, with the right registry
 ```
 
-Chrome itself is not bundled: it is found at the standard install path, or set `PT_CHROME=/path/to/chrome` (and `PT_CHROME_ARGS` for extra flags, e.g. `--no-sandbox --enable-features=Vulkan --use-angle=vulkan` on Linux).
+Chrome itself is not bundled: it is found at the standard install path, or set `PT_CHROME=/path/to/chrome` (and `PT_CHROME_ARGS` for extra flags, e.g. `--no-sandbox` in a container). On Linux the engine already passes `--enable-features=Vulkan --disable-vulkan-surface`.
 
 ## Run it
 
